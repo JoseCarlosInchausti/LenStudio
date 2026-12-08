@@ -500,7 +500,7 @@ class ImageWidget(pg.GraphicsLayoutWidget):
         self._grayscale = image_arr.ndim == 2
         self._base_lo = 0.0
         self._base_hi = 1.0
-        self._contrast_scale = 1.0
+        self._contrast_scale = 10 ** (50 / 55.0)  # matches slider default of 50
         if self._grayscale:
             self._compute_base_levels(image_arr)
             self.img_item.setImage(image_arr, autoLevels=False)
@@ -515,12 +515,11 @@ class ImageWidget(pg.GraphicsLayoutWidget):
         self._base_hi = float(hi) if hi > lo else lo + 1.0
 
     def _apply_levels(self):
-        span = self._base_hi - self._base_lo
-        self.img_item.setLevels([self._base_lo, self._base_lo + span * self._contrast_scale])
+        self.img_item.setLevels([self._base_lo, self._base_hi * self._contrast_scale])
 
     def set_contrast_scale(self, slider_value):
-        """slider_value 1-100: higher = tighter upper limit = more contrast."""
-        self._contrast_scale = 10 ** ((50 - slider_value) / 60.0)
+        """slider_value 1-100: 100 = standard ZScale range, 50 = 8× vmax (notebook default), 1 = very wide."""
+        self._contrast_scale = 10 ** ((100 - slider_value) / 55.0)
         self._apply_levels()
 
     def update_image(self, new_image):
