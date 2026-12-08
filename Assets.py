@@ -509,11 +509,10 @@ class ImageWidget(pg.GraphicsLayoutWidget):
             self.img_item.setImage(image_arr)
 
     def _compute_base_levels(self, arr):
-        flat = arr.ravel().astype(float)
-        lo = float(np.percentile(flat, 2))
-        hi = float(np.percentile(flat, 99))
-        self._base_lo = lo
-        self._base_hi = hi if hi > lo else lo + 1.0
+        from astropy.visualization import ZScaleInterval
+        lo, hi = ZScaleInterval().get_limits(arr.astype(float))
+        self._base_lo = float(lo)
+        self._base_hi = float(hi) if hi > lo else lo + 1.0
 
     def _apply_levels(self):
         span = self._base_hi - self._base_lo
